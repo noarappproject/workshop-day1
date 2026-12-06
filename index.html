@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>דף עבודה · יום 1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&family=Heebo:wght@400;500;700&display=swap">
+<style>
+/* VOICE: friendly game HUD, clear and calm for teens filling it in class
+   IDEA: a level map: four stages, each one a "level" you clear
+   PICTURE: pixel cat header + XP bar that fills as you answer
+   COLOUR and TYPE: night navy, lime for progress, cyan for prompts; Rubik titles, Heebo text
+   LAYOUT: one calm column, stage cards, sticky action bar at the bottom */
+:root{color-scheme:dark;--bg:#14112B;--card:#221C4D;--chip:#2E2766;--ink:#F4F1FF;--muted:#C3BCE6;--lime:#A3E635;--cyan:#22D3EE;--coral:#FF7A59;--purple:#8B6CFF;--field:#191536}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Heebo,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Rubik,Arial,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.wrap{max-width:760px;margin:0 auto;padding:0 18px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+
+<style>
+.top{padding:32px 0 20px}
+.hero{display:flex;gap:22px;align-items:center}
+.hero svg{flex:none;width:112px;height:auto}
+.hero .kicker{color:var(--lime);font-weight:700;font-size:15px;margin:0 0 6px}
+.hero h1{font-size:clamp(32px,7vw,46px)}
+.hero p{margin:8px 0 0;color:var(--muted)}
+.namebox{margin-top:22px;background:var(--card);border-radius:18px;padding:16px 18px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.namebox label{font-weight:700}
+.namebox input{flex:1 1 220px}
+.xp{margin-top:18px}
+.xp-row{display:flex;justify-content:space-between;font-size:14px;color:var(--muted);margin-bottom:6px}
+.xp-bar{height:14px;border-radius:5px;background:var(--chip);overflow:hidden}
+.xp-fill{height:100%;width:0;background:var(--lime);border-radius:5px;transition:width .4s ease}
+.segs{display:flex;gap:6px;margin-top:8px}
+.segs span{flex:1;height:6px;border-radius:2px;background:var(--chip)}
+.segs span.on{background:var(--purple)}
+</style>
+<header class="top wrap">
+  <div class="hero">
+    <svg viewBox="0 0 18 16" shape-rendering="crispEdges" aria-label="מיצי, החתול של הסדנה" id="cat"></svg>
+    <div>
+      <p class="kicker">סדנת בונים משחק עם Claude</p>
+      <h1>דף עבודה · יום 1</h1>
+      <p>ארבעה שלבים. עונים על כל שלב כשהשאלה עולה על המסך.</p>
+    </div>
+  </div>
+  <div class="namebox">
+    <label for="f-name">השם שלי</label>
+    <input id="f-name" class="field one" data-key="name" autocomplete="name" placeholder="למשל: נועה כהן">
+  </div>
+  <div class="xp" aria-live="polite">
+    <div class="xp-row"><span id="xp-text">0 מתוך 0 תשובות</span><span id="save-state">עוד לא נשמר</span></div>
+    <div class="xp-bar"><div class="xp-fill" id="xp-fill"></div></div>
+    <div class="segs" id="segs"><span></span><span></span><span></span><span></span></div>
+  </div>
+</header>
+
+<style>
+.stage{background:var(--card);border-radius:22px;padding:24px 22px;margin:18px 0;scroll-margin-top:16px}
+.stage-head{display:flex;gap:14px;align-items:flex-start;margin-bottom:16px}
+.badge{flex:none;width:44px;height:44px;border-radius:12px;background:var(--lime);color:var(--bg);font:800 22px/44px Rubik,Arial,sans-serif;text-align:center}
+.stage.done .badge{background:var(--purple);color:var(--ink)}
+.stage h2{font-size:clamp(22px,4.6vw,28px)}
+.stage-hint{margin:6px 0 0;color:var(--muted);font-size:15px}
+.q{margin:16px 0 0}
+.q label,.q .lbl{display:block;font-weight:700;margin-bottom:6px}
+.q small{display:block;color:var(--muted);font-weight:400;font-size:14px;margin:-2px 0 8px}
+.field{width:100%;background:var(--field);border:2px solid var(--chip);border-radius:14px;padding:12px 14px;font-size:16px;line-height:1.55}
+.field:focus{border-color:var(--lime);outline:none}
+textarea.field{min-height:96px;resize:vertical}
+textarea.big{min-height:170px;border-color:#1d5b6b;background:#0E2B37}
+textarea.big:focus{border-color:var(--cyan)}
+.field::placeholder{color:#7d76a8}
+.choices{display:flex;flex-wrap:wrap;gap:10px}
+.choices label{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 18px;border-radius:999px;background:var(--chip);cursor:pointer;font-weight:500;margin:0}
+.choices input{accent-color:var(--lime);width:18px;height:18px;margin:0}
+.choices label:has(input:checked){background:var(--lime);color:var(--bg);font-weight:700}
+.mini{margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.ghost{min-height:44px;padding:8px 16px;border-radius:12px;border:2px solid var(--cyan);background:transparent;color:var(--cyan);font-weight:700;cursor:pointer}
+.note{font-size:14px;color:var(--muted)}
+.opt{font-weight:400;color:var(--muted);font-size:14px}
+.warn{margin:8px 0 0;color:var(--coral);font-size:14px}
+.skill{margin-top:24px;border-top:2px dashed var(--chip);padding-top:20px}
+.skill-head h3{font-size:22px}
+.skill-head .note{margin:4px 0 12px}
+.missing{margin:0 0 12px;padding:10px 14px;border-radius:12px;background:#2A1A2E;color:#FFC2B1;font-size:15px}
+.missing.ok{background:#1E3313;color:var(--lime)}
+.skill-pre{margin:0 0 14px;max-height:420px;overflow:auto;white-space:pre-wrap;background:#0E2B37;border:2px solid #1d5b6b;border-radius:14px;padding:16px;font:14px/1.65 Heebo,Arial,sans-serif;color:#ECFCFF}
+.howto{margin:14px 0 0;padding-inline-start:22px;color:var(--muted);font-size:15px}
+.howto li{margin:4px 0}
+</style>
+<main class="wrap" id="stages"></main>
+
+<style>
+.keep{background:var(--card);border-radius:22px;padding:22px;margin:24px auto 120px}
+.keep h2{font-size:24px;margin-bottom:6px}
+.keep p{margin:0 0 14px;color:var(--muted);font-size:15px}
+.acts{display:flex;flex-wrap:wrap;gap:10px}
+.btn{min-height:48px;padding:10px 20px;border-radius:14px;border:0;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px;font-size:16px}
+.btn-lime{background:var(--lime);color:var(--bg)}
+.btn-cyan{background:var(--cyan);color:var(--bg)}
+.btn-dim{background:var(--chip);color:var(--ink)}
+.btn-coral{background:transparent;color:var(--coral);border:2px solid var(--coral)}
+.toast{position:fixed;inset-inline:0;bottom:84px;margin:auto;width:max-content;max-width:90vw;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;font-weight:700;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none}
+.toast.show{opacity:1;transform:none}
+.bar{position:fixed;inset-inline:0;bottom:0;background:#0f0c22ee;border-top:1px solid var(--chip);padding:10px 18px}
+.bar .wrap{display:flex;gap:10px;justify-content:space-between;align-items:center;padding:0}
+.bar-txt{font-size:14px;color:var(--muted)}
+.dlg{position:fixed;inset:0;background:#0009;display:none;align-items:center;justify-content:center;padding:18px}
+.dlg.open{display:flex}
+.dlg-box{background:var(--card);border-radius:20px;padding:24px;max-width:420px}
+.dlg-box h3{font-size:22px;margin-bottom:8px}
+.dlg-box p{color:var(--muted);margin:0 0 16px}
+@media(max-width:600px){.hero svg{width:76px}.bar-txt{display:none}.bar .wrap{justify-content:center}}
+</style>
+<section class="wrap keep" id="keep">
+  <h2>שומרים ומשתפים</h2>
+  <p>התשובות נשמרות לבד, אבל רק בדפדפן הזה. כדי שלא ילכו לאיבוד: הורידו קובץ, או העתיקו ושלחו למנחים.</p>
+  <div class="acts">
+    <button class="btn btn-lime" id="b-dl" hidden>הורדת דף העבודה</button>
+    <button class="btn btn-cyan" id="b-copy">העתקת כל התשובות</button>
+    <a class="btn btn-dim" id="b-wa" href="https://wa.me/" target="_blank" rel="noopener">שליחה בוואטסאפ</a>
+    <label class="btn btn-dim" for="f-load">פתיחת קובץ שמור</label>
+    <input type="file" id="f-load" accept=".html,text/html" hidden>
+    <button class="btn btn-coral" id="b-clear">ניקוי הדף</button>
+  </div>
+  <p class="note" id="dl-note" style="margin-top:12px">את הקובץ שהורדתם אפשר לפתוח כאן מחר ולהמשיך מאותו מקום.</p>
+</section>
+
+<div class="bar"><div class="wrap"><span class="bar-txt" id="bar-txt">התחילו מהשם שלכם</span><button class="btn btn-lime" id="b-copy2">העתקת התשובות</button></div></div>
+<div class="toast" id="toast" role="status"></div>
+<div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlg-t">
+  <div class="dlg-box">
+    <h3 id="dlg-t">למחוק את כל התשובות?</h3>
+    <p>הדף יתרוקן בדפדפן הזה. קובץ שכבר הורדתם לא יימחק.</p>
+    <div class="acts"><button class="btn btn-coral" id="dlg-yes">כן, למחוק</button><button class="btn btn-dim" id="dlg-no">ביטול</button></div>
+  </div>
+</div>
+
+<script>
+{
+const STAGES = [
+  {n:1, title:"מי השחקן שלכם, ואיזה סוג שחקן הוא?", hint:"מחלק א. שחקן אחד שאפשר לדמיין, לא ״כולם״.", qs:[
+    {k:"p_who", t:"one", l:"מה השם והגיל של השחקן?", ph:"למשל: נועה, 12"},
+    {k:"p_time", t:"one", l:"כמה זמן יש לו לשחק, ואיפה?", ph:"למשל: 10 דקות באוטובוס"},
+    {k:"p_excite", t:"text", l:"מה מרגש אותו במשחקים?", ph:"למשל: לשבור שיא ולהראות לחברים"},
+    {k:"p_type", t:"choice", l:"איזה סוג שחקן הוא?", opts:["תחרותי","יוצר","פותר בעיות","חברתי"]},
+    {k:"me_type", t:"choice", l:"ואני, איזה סוג שחקן אני?", opts:["תחרותי","יוצר","פותר בעיות","חברתי"]}
+  ]},
+  {n:2, title:"איזה פרומפט כתבתם, ומה Claude החזיר?", hint:"מחלק ב. מדביקים את הפרומפט החזק כמו שהוא, לא תקציר.", qs:[
+    {k:"prompt", t:"big", l:"הפרומפט החזק שלי", s:"מי אני ומה אני רוצה + דוגמה + בקשה מדויקת", ph:"אין לי ניסיון בתכנות ואני רוצה לפתח משחק פשוט. אהבתי את המשחק... כי... אבל היה חסר לי... תביא לי 5 רעיונות..."},
+    {k:"idea", t:"text", l:"איזה רעיון בחרתי מתוך מה ש-Claude הציע, ולמה?", ph:"הרעיון: ... בחרתי בו כי..."}
+  ]},
+  {n:3, title:"מה קורה במשחק שלכם?", hint:"מחלק ג. תשובות קצרות. בונה הסקיל בשלב 4 משתמש בהן לבד.", copy:true, qs:[
+    {k:"g_name", t:"one", l:"איך קוראים למשחק?", ph:"למשל: חתול הגגות"},
+    {k:"g_what", t:"text", l:"מה קורה במשחק, במשפט אחד?", ph:"למשל: חתול קופץ בין גגות העיר בלילה ואוסף דגים לפני שהשמש עולה."},
+    {k:"g_chars", t:"text", l:"מי הדמויות?", s:"גיבור אחד, ומי או מה שמפריע לו", ph:"הגיבור: ... מולו: ..."},
+    {k:"g_actions", t:"one", l:"מה עושים? (2 עד 4 פעלים)", ph:"קופצים, אוספים, בורחים"},
+    {k:"g_style", t:"one", l:"מה הסגנון?", ph:"למשל: פיקסל-ארט, לילה סגול, מוזיקה רגועה"},
+    {k:"g_stay", t:"text", l:"מה ישאיר את השחקן לעוד סיבוב?", s:"בדקו שזה מתאים לסוג השחקן משלב 1", ph:"שיא אישי, דברים חדשים לפתוח..."}
+  ]},
+  {n:4, title:"בונה הסקיל: חוקי המשחק שלכם", hint:"מחלק ד. עונים על השאלות, והסקיל המלא נבנה למטה תוך כדי כתיבה.", skill:true, qs:[
+    {k:"skill_name", t:"one", l:"שם הסקיל באנגלית", s:"אותיות קטנות באנגלית, מספרים ומקפים בלבד", ph:"למשל: rooftop-cat-rules", ltr:true},
+    {k:"r_time", t:"one", l:"כמה זמן נמשך סיבוב או שלב?", ph:"למשל: כל לילה נמשך 90 שניות"},
+    {k:"r_moves", t:"text", l:"אילו תנועות יש, ובאילו מקשים?", ph:"למשל: חצים ימינה ושמאלה, רווח לקפיצה, רווח פעמיים לקפיצה כפולה"},
+    {k:"r_points", t:"text", l:"איך מקבלים נקודות?", s:"זו המכניקה: החוק שהופך פעולה לנקודות", ph:"למשל: כל דג שווה 10 נקודות. קפיצה גבוהה נותנת נקודות כפולות"},
+    {k:"r_obstacles", t:"text", l:"מה מפריע לשחקן?", opt:true, ph:"למשל: יונים עצבניות שדוחפות את החתול"},
+    {k:"r_win", t:"one", l:"איך מנצחים?", ph:"למשל: שורדים עד הזריחה ואוספים 20 דגים"},
+    {k:"r_lose", t:"one", l:"איך מפסידים?", ph:"למשל: נופלים מהגג או שהזמן נגמר"},
+    {k:"r_harder", t:"one", l:"איך המשחק נהיה קשה יותר?", opt:true, ph:"למשל: כל לילה הגגות רחוקים יותר ויש יותר יונים"},
+    {k:"rule", t:"text", l:"החוק שאסור לשבור", s:"החוק הכי חשוב, זה שבלעדיו אין משחק", ph:"למשל: קפיצה גבוהה תמיד שווה נקודות כפולות"},
+    {k:"r_not", t:"text", l:"מה לא נכנס למשחק?", s:"כדי שהמשחק יישאר פשוט ואפשר יהיה לסיים אותו בשלושה ימים", opt:true, ph:"למשל: בלי חנות, בלי צ׳אט ובלי מצב לכמה שחקנים"}
+  ]}
+];
+const ALL = [{k:"name", l:"השם שלי"}].concat(...STAGES.map(s => s.qs));
+const KEY = "worksheet-day1-v1";
+const $ = id => document.getElementById(id);
+const esc = v => String(v).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let data = {};
+try { data = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { data = {}; }
+
+// pixel cat
+const CAT = [".O..........O.....",".OO........OO.....",".OOO......OOO.....",".OOOOOOOOOOOO.....","OOOOOOOOOOOOOO....","OOOYKOOOOYKOOO....","OOOKKOOOOKKOOO....","OOOOOOPPOOOOOO....",".OOOOOOOOOOOO.....","..OOOOOOOOOO......",".OOOOoOOoOOOO.....","OOOOOoOOoOOOOO..OO","OOOOOOOOOOOOOO..OO","OOOOOOOOOOOOOO.OO.","OOOOOOOOOOOOOOOO..",".OO.OO..OO.OO....."];
+const PAL = {O:"#FF9F43",o:"#D9792A",Y:"#A3E635",K:"#14112B",P:"#FF7AB6"};
+$("cat").innerHTML = CAT.map((r, y) => [...r].map((c, x) => c === "." ? "" : `<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${PAL[c]}"/>`).join("")).join("");
+
+// skill builder
+const SKILL_BOX = `<div class="skill">
+  <div class="skill-head"><h3>הסקיל שלכם</h3><p class="note">נבנה לבד מהתשובות של כל ארבעת השלבים, ומתעדכן תוך כדי כתיבה.</p></div>
+  <p class="missing" id="skill-missing"></p>
+  <pre class="skill-pre" id="skill-pre" dir="rtl" tabindex="0" aria-label="הטקסט של הסקיל"></pre>
+  <div class="acts">
+    <button class="btn btn-lime" id="b-skill-copy">העתקת הסקיל</button>
+    <button class="btn btn-cyan" id="b-skill-dl" hidden>הורדת SKILL.md</button>
+    <button class="btn btn-dim" id="b-skill-check">העתקת פרומפט לבדיקה ב-Claude</button>
+  </div>
+  <ol class="howto">
+    <li>מעתיקים את הפרומפט לבדיקה ושולחים אותו ל-Claude.</li>
+    <li>Claude בודק את הסקיל ושואל אם משהו חסר. עונים לו.</li>
+    <li>שומרים את הגרסה הסופית: מורידים את SKILL.md, או שומרים את הגרסה ש-Claude החזיר.</li>
+  </ol>
+</div>`;
+const val = k => (typeof data[k] === "string" ? data[k] : "").trim();
+const one = k => val(k).replace(/\s*\n+\s*/g, " ");
+function slug() {
+  return val("skill_name").toLowerCase().replace(/[\s_]+/g, "-").replace(/[^a-z0-9-]/g, "")
+    .replace(/-+/g, "-").replace(/^-|-$/g, "").slice(0, 64);
+}
+function buildSkill() {
+  const game = one("g_name") || "המשחק שלי";
+  const desc = `ספר החוקים של המשחק ${game}. השתמש בסקיל הזה בכל פעם שבונים, מעצבים, משנים, מתקנים או בודקים משהו במשחק ${game}: מסכים, דמויות, תנועות, ניקוד, שלבים או קובץ ההרצה.`;
+  const L = ["---", `name: ${slug() || "my-game-rules"}`, `description: "${desc.replace(/"/g, "'")}"`, "---", "",
+    `# ${game}: ספר החוקים`, "",
+    "## מה הסקיל הזה",
+    `הסקיל הזה הוא ספר החוקים של המשחק ${game}. הוא מתאר מה קורה במשחק, למי הוא מיועד, ואילו חוקים כל חלק במשחק חייב לקיים.`, "",
+    "## התפקיד שלך",
+    `אתה שומר החוקים של ${game}. בכל פעם שאתה בונה, משנה או מתקן משהו במשחק, אתה בודק קודם שהוא מקיים את כל החוקים שכתובים כאן, ורק אז בונה.`, "",
+    "## מתי משתמשים בסקיל",
+    `בכל בקשה שקשורה למשחק ${game}: בניית מסך, הוספת דמות או מכשול, שינוי תנועה או ניקוד, תיקון באג, בניית קובץ ההרצה (EXE) ופרסום המשחק באינטרנט.`, ""];
+  const sec = (title, rows) => {
+    const r = rows.filter(([, k]) => val(k));
+    if (!r.length) return;
+    L.push(`## ${title}`, ...r.map(([lab, k]) => `- ${lab}: ${one(k)}`), "");
+  };
+  sec("המשחק בקצרה", [["מה קורה", "g_what"], ["הדמויות", "g_chars"], ["מה עושים", "g_actions"], ["הסגנון", "g_style"], ["למה חוזרים לשחק", "g_stay"]]);
+  sec("השחקן שבשבילו בונים", [["מי", "p_who"], ["זמן משחק", "p_time"], ["מה מרגש אותו", "p_excite"], ["סוג שחקן", "p_type"]]);
+  sec("חוקי המשחק", [["זמן", "r_time"], ["תנועות ומקשים", "r_moves"], ["ניקוד", "r_points"], ["מכשולים", "r_obstacles"], ["איך מנצחים", "r_win"], ["איך מפסידים", "r_lose"], ["איך המשחק נהיה קשה יותר", "r_harder"]]);
+  if (val("rule")) L.push("## החוק שאסור לשבור", one("rule"), "");
+  if (val("r_not")) L.push("## מה לא נכנס למשחק", one("r_not"), "");
+  L.push("## איך בונים: תיקיית אתר, לא Artifact", "- לא יוצרים Artifact ולא תצוגה בתוך הצ׳אט. בונים תיקיית אתר עם קבצים אמיתיים, שאפשר להוריד, לפתוח בדפדפן ולהעלות לאינטרנט (Netlify או GitHub Pages).", "- המבנה של התיקייה:", "```", `${(slug() || "my-game").replace(/-rules$/, "")}/`, "  index.html      המבנה של העמוד", "  css/style.css   העיצוב", "  js/game.js       המשחק", "  assets/         סמל ותמונות, אם יש", "```", "- הקובץ הראשי נקרא תמיד index.html.", "- כל הקישורים בין הקבצים יחסיים: css/style.css, לא /css/style.css ולא כתובת מלאה.", "- JavaScript רגיל, בתגית <script src=\"js/game.js\"> בסוף העמוד. בלי import ובלי fetch לקבצים מקומיים, כדי שהמשחק יעבוד גם בלחיצה כפולה על index.html.", "- בלי ספריות שצריך להתקין ובלי שרת. פונטים מ-Google Fonts מותרים.", "- במסירה: קובץ ZIP אחד של כל התיקייה, ומשפט אחד על הפרסום: גוררים את התיקייה ל-app.netlify.com/drop.", "- אחרי כל תיקון מוסרים שוב את כל התיקייה, לא רק את הקובץ שהשתנה.", "- אם אין לך סביבת קוד שבה אפשר ליצור קבצים: כתוב כל קובץ בבלוק קוד נפרד, עם השם והנתיב שלו מעליו.", "");
+  L.push("## כללי עבודה",
+    "1. לפני שאתה בונה משהו, קרא את החוקים ובדוק שהבקשה מתאימה להם.",
+    "2. אל תשנה חוק ואל תוסיף חוק חדש בלי לשאול אותי קודם.",
+    "3. אם בקשה סותרת חוק, הסבר במשפט אחד מה הסתירה ושאל מה לעשות.",
+    "4. שמור על משחק פשוט, שאפשר לסיים בשלושה ימים." + (val("r_not") ? " אל תוסיף דברים מהרשימה ״מה לא נכנס למשחק״." : ""),
+    "5. אין לי ניסיון בתכנות: הסבר בעברית פשוטה ובצעדים קצרים.",
+    "6. אם משהו בחוקים לא ברור, שאל אותי במקום לנחש.", "",
+    "## דוגמה",
+    "בקשה: ״בוא נשנה את המשחק כך שכל סיבוב יימשך 10 דקות.״",
+    `תגובה טובה: ״לפי החוקים${val("r_time") ? `, ${one("r_time")}` : ", לכל סיבוב יש זמן קבוע"}. לשנות את החוק הזה? אם כן, אעדכן גם את הסקיל.״`);
+  return L.join("\n");
+}
+const checkPrompt = () => "זה הסקיל של המשחק שלי. תבדוק שהוא ברור, שהחוקים מדויקים ושאין ביניהם סתירות. אל תמציא חוקים חדשים: אם משהו חסר או לא ברור, תשאל אותי. בסוף תחזיר לי את הסקיל המתוקן במלואו, באותו מבנה.\n\n" + buildSkill();
+function renderSkill() {
+  $("skill-pre").textContent = buildSkill();
+  const need = [["g_name", "שם המשחק (שלב 3)"], ["g_what", "מה קורה במשחק (שלב 3)"]]
+    .concat(STAGES[3].qs.filter(q => !q.opt).map(q => [q.k, q.l]))
+    .filter(([k]) => !filled(k)).map(([, l]) => l);
+  const m = $("skill-missing");
+  m.textContent = need.length ? "עוד חסר: " + need.join(" · ") : "הסקיל מוכן. עכשיו בודקים אותו עם Claude.";
+  m.classList.toggle("ok", !need.length);
+  const raw = val("skill_name"), sl = slug(), w = $("slug-warn");
+  if (raw && sl !== raw) { w.hidden = false; w.textContent = sl ? `בסקיל יופיע השם: ${sl}` : "השם צריך להיות באנגלית, למשל rooftop-cat-rules"; }
+  else w.hidden = true;
+}
+
+// stages
+const qHtml = q => {
+  const id = "f-" + q.k;
+  const sub = q.s ? `<small>${q.s}</small>` : "";
+  if (q.t === "choice") {
+    return `<div class="q" role="radiogroup" aria-labelledby="${id}-l"><span class="lbl" id="${id}-l">${q.l}</span>${sub}<div class="choices">` +
+      q.opts.map((o, i) => `<label><input type="radio" name="${q.k}" value="${o}" data-key="${q.k}" class="radio">${o}</label>`).join("") + `</div></div>`;
+  }
+  const tag = q.t === "one" ? `<input id="${id}" class="field" data-key="${q.k}" placeholder="${q.ph}"${q.ltr ? ' dir="ltr" autocapitalize="none" spellcheck="false"' : ""}>`
+    : `<textarea id="${id}" class="field${q.t === "big" ? " big" : ""}" data-key="${q.k}" placeholder="${q.ph}"></textarea>`;
+  const optTag = q.opt ? ` <span class="opt">(רשות)</span>` : "";
+  return `<div class="q"><label for="${id}">${q.l}${optTag}</label>${sub}${tag}${q.k === "skill_name" ? '<p class="warn" id="slug-warn" hidden></p>' : ""}</div>`;
+};
+$("stages").innerHTML = STAGES.map(s => `<section class="stage" id="stage-${s.n}">
+  <div class="stage-head"><div class="badge">${s.n}</div><div><h2>${s.title}</h2><p class="stage-hint">שלב ${s.n} · ${s.hint}</p></div></div>
+  ${s.qs.map(qHtml).join("")}
+  ${s.copy ? `<div class="mini"><button class="ghost" id="b-copy5">העתקת תשובות התכנון</button></div>` : ""}
+  ${s.skill ? SKILL_BOX : ""}
+</section>`).join("");
+
+const filled = k => typeof data[k] === "string" && data[k].trim() !== "";
+function fill() {
+  document.querySelectorAll("[data-key]").forEach(el => {
+    const v = data[el.dataset.key] || "";
+    if (el.type === "radio") el.checked = el.value === v; else el.value = v;
+  });
+  progress();
+}
+function progress() {
+  const total = ALL.length, done = ALL.filter(q => filled(q.k)).length;
+  $("xp-text").textContent = `${done} מתוך ${total} תשובות`;
+  $("xp-fill").style.width = Math.round(done / total * 100) + "%";
+  const segs = $("segs").children;
+  let next = null;
+  STAGES.forEach((s, i) => {
+    const ok = s.qs.every(q => q.opt || filled(q.k));
+    segs[i].classList.toggle("on", ok);
+    $("stage-" + s.n).classList.toggle("done", ok);
+    if (!ok && next === null) next = s.n;
+  });
+  renderSkill();
+  $("bar-txt").textContent = !filled("name") ? "התחילו מהשם שלכם" : next ? `ממשיכים בשלב ${next}` : "כל ארבעת השלבים מלאים. כל הכבוד!";
+}
+let timer;
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(data)); $("save-state").textContent = "נשמר בדפדפן הזה"; }
+  catch (e) { $("save-state").textContent = "לא נשמר בדפדפן: הורידו או העתיקו"; }
+}
+document.addEventListener("input", e => {
+  const el = e.target;
+  if (!el.dataset || !el.dataset.key) return;
+  data[el.dataset.key] = el.value;
+  data._saved = new Date().toLocaleString("he-IL");
+  progress();
+  clearTimeout(timer); timer = setTimeout(save, 400);
+});
+
+// text versions
+function asText() {
+  const out = [`דף עבודה · יום 1`, `שם: ${data.name || ""}`, ""];
+  STAGES.forEach(s => {
+    out.push(`שלב ${s.n}: ${s.title}`);
+    s.qs.forEach(q => out.push(`• ${q.l}`, `  ${(data[q.k] || "—").trim()}`));
+    out.push("");
+  });
+  out.push("הסקיל שלי:", "", buildSkill());
+  return out.join("\n");
+}
+function fiveAnswers() {
+  return STAGES[2].qs.map(q => `${q.l} ${(data[q.k] || "").trim()}`).join("\n");
+}
+function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 2200); }
+async function copy(text, ok) {
+  try { await navigator.clipboard.writeText(text); toast(ok); }
+  catch (e) { toast("ההעתקה לא עבדה כאן. סמנו את הטקסט והעתיקו ידנית."); }
+}
+$("b-copy").addEventListener("click", () => copy(asText(), "כל התשובות הועתקו"));
+$("b-copy2").addEventListener("click", () => copy(asText(), "כל התשובות הועתקו"));
+$("b-copy5").addEventListener("click", () => copy(fiveAnswers(), "תשובות התכנון הועתקו"));
+$("b-skill-copy").addEventListener("click", () => copy(buildSkill(), "הסקיל הועתק"));
+$("b-skill-check").addEventListener("click", () => copy(checkPrompt(), "הפרומפט הועתק. הדביקו אותו בשיחה עם Claude."));
+$("b-skill-dl").addEventListener("click", async () => {
+  if (!dl) return;
+  try { await dl.save({ filename: "SKILL.md", data: buildSkill() }); toast("קובץ הסקיל ירד. שמרו אותו בתיקייה של הסדנה."); }
+  catch (e) { toast("ההורדה בוטלה. אפשר להעתיק את הסקיל במקום."); }
+});
+$("b-wa").addEventListener("pointerdown", () => { $("b-wa").href = "https://wa.me/?text=" + encodeURIComponent(asText()); });
+$("b-wa").addEventListener("focus", () => { $("b-wa").href = "https://wa.me/?text=" + encodeURIComponent(asText()); });
+
+// downloadable file: readable page + the answers as data, so it can be reopened here
+function fileHtml() {
+  const rows = STAGES.map(s => `<h2>שלב ${s.n}: ${esc(s.title)}</h2>` + s.qs.map(q =>
+    `<p class="l">${esc(q.l)}</p><p class="a">${esc((data[q.k] || "—").trim()).replace(/\n/g, "<br>")}</p>`).join("")).join("");
+  const json = JSON.stringify(data).replace(/</g, "\\u003c");
+  return `<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>דף עבודה יום 1 · ${esc(data.name || "")}</title>
+<style>body{font:17px/1.6 Arial,sans-serif;max-width:720px;margin:32px auto;padding:0 18px;color:#14112B}h1{margin:0}h2{margin:28px 0 8px;padding-top:12px;border-top:3px solid #A3E635;font-size:21px}.l{font-weight:700;margin:12px 0 2px}.a{margin:0;padding:8px 12px;background:#F1EEFB;border-radius:8px}.m{color:#5B5390}</style></head>
+<body><h1>דף עבודה · יום 1</h1><p class="m">שם: ${esc(data.name || "")} · נשמר: ${esc(data._saved || "")}</p>${rows}
+<h2>הסקיל שלי</h2><pre class="a" style="white-space:pre-wrap;font:15px/1.6 Arial,sans-serif">${esc(buildSkill())}</pre>
+<script type="application/json" id="worksheet-data">${json}<\/script></body></html>`;
+}
+const safeName = () => ("דף-עבודה-יום-1-" + (data.name || "").trim()).replace(/[^\p{L}\p{N} _-]/gu, "").replace(/\s+/g, "-").replace(/-+$/, "") + ".html";
+let dl = null;
+let tries = 0;
+(function hook() {
+  if (window.claude && typeof window.claude.use === "function") {
+    window.claude.use("downloads").then(d => { dl = d; if (d) { $("b-dl").hidden = false; $("b-skill-dl").hidden = false; } else { $("dl-note").textContent = "כאן אי אפשר להוריד קובץ: העתיקו את התשובות ושלחו לעצמכם."; } }).catch(() => {});
+  } else if (tries++ < 8) setTimeout(hook, 250);
+  else {
+    // outside Claude (for example on GitHub Pages): save with the browser's own download
+    dl = { save: ({ filename, data }) => new Promise(res => {
+      const blob = new Blob([data], { type: filename.endsWith(".md") ? "text/markdown;charset=utf-8" : "text/html;charset=utf-8" });
+      const u = URL.createObjectURL(blob), a = document.createElement("a");
+      a.href = u; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(u), 4000); res({ status: "saved" });
+    }) };
+    $("b-dl").hidden = false; $("b-skill-dl").hidden = false;
+  }
+})();
+$("b-dl").addEventListener("click", async () => {
+  if (!dl) return;
+  try { await dl.save({ filename: safeName(), data: fileHtml() }); toast("הקובץ ירד. שמרו אותו בתיקייה של הסדנה."); }
+  catch (e) { toast("ההורדה בוטלה. אפשר להעתיק את התשובות במקום."); }
+});
+$("f-load").addEventListener("change", async e => {
+  const f = e.target.files[0]; e.target.value = "";
+  if (!f) return;
+  try {
+    const doc = new DOMParser().parseFromString(await f.text(), "text/html");
+    const node = doc.getElementById("worksheet-data");
+    const obj = JSON.parse(node ? node.textContent : "x");
+    const clean = {};
+    ALL.forEach(q => { if (typeof obj[q.k] === "string") clean[q.k] = obj[q.k].slice(0, 5000); });
+    if (typeof obj._saved === "string") clean._saved = obj._saved.slice(0, 40);
+    data = clean; fill(); save(); toast("דף העבודה נפתח. ממשיכים מאותו מקום.");
+  } catch (err) { toast("זה לא קובץ של דף העבודה. נסו את הקובץ שהורדתם מכאן."); }
+});
+
+// clear
+const dlg = $("dlg");
+$("b-clear").addEventListener("click", () => { dlg.classList.add("open"); $("dlg-no").focus(); });
+$("dlg-no").addEventListener("click", () => dlg.classList.remove("open"));
+dlg.addEventListener("keydown", e => { if (e.key === "Escape") dlg.classList.remove("open"); });
+$("dlg-yes").addEventListener("click", () => {
+  data = {}; try { localStorage.removeItem(KEY); } catch (e) {}
+  fill(); dlg.classList.remove("open"); $("save-state").textContent = "הדף נוקה"; toast("הדף נוקה");
+});
+
+fill();
+if (data._saved) $("save-state").textContent = "נשמר: " + data._saved;
+}
+</script>
+</body>
+</html>
